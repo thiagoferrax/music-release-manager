@@ -2,6 +2,7 @@ package ui;
 
 public class Main {
     public static void main(String[] args) {
-        System.out.println("===");
+        ConsoleUI ui = new ConsoleUI();
+        ui.run();
     }
 }
