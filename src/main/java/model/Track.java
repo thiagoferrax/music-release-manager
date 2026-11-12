@@ -56,4 +56,15 @@ public class Track implements CatalogueItem {
                 ", isrc=" + isrc +
                 '}';
     }
+
+    @Override
+    public String exportLine() {
+        return String.join(",",
+                Exportable.csv(title),
+                String.valueOf(duration.toSeconds()),          // Duration → 214
+                language.name(),                               // PT
+                genre.name(),                                  // MPB
+                String.valueOf(bpm),                           // 96
+                isrc == null ? "" : isrc.code());              // empty when not assigned yet
+    }
 }
