@@ -68,7 +68,6 @@ public class ConsoleUI {
             String line = in.nextLine().trim();
             return line.isEmpty() ? -1 : Integer.parseInt(line);
         } catch (NumberFormatException e) {
-            System.out.println("Invalid input. Please enter a valid number.");
             return -1;
         }
     }
