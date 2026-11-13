@@ -1,5 +1,5 @@
 package model;
 
-public interface CatalogueItem extends Exportable {
+public sealed interface CatalogueItem extends Exportable permits Track {
     String title();
 }

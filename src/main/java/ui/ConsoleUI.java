@@ -53,7 +53,7 @@ public class ConsoleUI {
         }
         for (Track track : catalogue.getTracks()) {
             System.out.printf("%-25s %5s  %-2s  %-10s %3d bpm  %s%n",
-                    track.title(), track.getDuration(), track.language(), track.genre(), track.bpm(), track.isrc());
+                    track.title(), track.length(), track.language(), track.genre(), track.bpm(), track.isrc());
         }
 
         System.out.println("\n--- Releases ---");
