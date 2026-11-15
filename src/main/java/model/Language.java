@@ -1,6 +1,7 @@
 package model;
 
 public enum Language {
+    EN("English"),
     PT("Portuguese"),
     FR("French"),
     ES("Spanish");

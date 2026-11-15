@@ -16,6 +16,7 @@ public sealed abstract class Release implements CatalogueItem permits Single, EP
     protected Release(String title, LocalDate releaseDate, List<Track> tracks) {
         if (title == null || title.isBlank()) throw new IllegalArgumentException("Title is required");
         if (releaseDate == null) throw new IllegalArgumentException("Release date is required");
+        if(tracks == null) throw new IllegalArgumentException("Tracks list cannot be null");
         this.title = title.strip();
         this.releaseDate = releaseDate;
         this.tracks = new ArrayList<>(tracks);

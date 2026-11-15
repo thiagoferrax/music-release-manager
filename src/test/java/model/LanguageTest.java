@@ -10,5 +10,6 @@ class LanguageTest {
         assertEquals("Portuguese", Language.PT.displayName());
         assertEquals("French", Language.FR.displayName());
         assertEquals("Spanish", Language.ES.displayName());
+        assertEquals("English", Language.EN.displayName());
     }
 }
