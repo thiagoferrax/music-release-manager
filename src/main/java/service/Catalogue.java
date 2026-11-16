@@ -5,6 +5,8 @@ import model.Language;
 import model.Release;
 import model.Track;
 
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -38,14 +40,13 @@ public class Catalogue {
 
     public List<Track> find(Language language) {
         return tracks.stream()
-                .filter(track -> track.language()!= null && track.language().equals(language))
+                .filter(TrackFilters.byLanguage(language))
                 .collect(java.util.stream.Collectors.toList());
     }
 
     public List<Track> find(Language language, Genre genre) {
         return tracks.stream()
-                .filter(track -> track.language() != null && track.language().equals(language))
-                .filter(track -> track.genre() != null && track.genre().equals(genre))
+                .filter(TrackFilters.byLanguage(language).and(TrackFilters.byGenre(genre)))
                 .collect(java.util.stream.Collectors.toList());
     }
 
@@ -67,6 +68,14 @@ public class Catalogue {
 
     public List<Track> getTracks() {
         return List.copyOf(tracks);
+    }
+
+    public Release[] latest() {
+        Comparator<Release> comparator = Comparator.comparing(Release::releaseDate).reversed();
+        Release[] sorted = releases.stream()
+                .sorted(comparator)
+                .toArray(Release[]::new);
+        return Arrays.copyOf(sorted, Math.min(5, sorted.length));
     }
 }
 
