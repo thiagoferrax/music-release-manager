@@ -20,7 +20,7 @@ public final class TracklistFormatter {
         return sb.append("Total: ").append(mmss(release.totalLength())).toString();
     }
 
-    private static String mmss(Duration d) {
+    public static String mmss(Duration d) {
         return "%d:%02d".formatted(d.toMinutes(), d.toSecondsPart());
     }
 

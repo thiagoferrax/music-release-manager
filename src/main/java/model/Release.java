@@ -70,7 +70,7 @@ public sealed abstract class Release implements CatalogueItem permits Single, EP
     }
 
     public String describe() {
-        return this.title + " (" + trackCount() + " tracks, " + this.releaseDate + ")";
+        return this.title + " (" + trackCount() + (trackCount() == 1 ? " track, " : " tracks, ") + this.releaseDate + ")";
     }
 
     @Override
