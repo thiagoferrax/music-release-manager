@@ -5,10 +5,7 @@ import model.Language;
 import model.Release;
 import model.Track;
 
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Predicate;
 
 public class Catalogue {
@@ -16,8 +13,8 @@ public class Catalogue {
     private final List<Release> releases;
 
     public Catalogue() {
-        this.tracks = new java.util.ArrayList<>();
-        this.releases = new java.util.ArrayList<>();
+        this.tracks = new ArrayList<>();
+        this.releases = new ArrayList<>();
     }
 
     public void addTrack(Track track) {

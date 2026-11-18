@@ -50,4 +50,12 @@ class ConsoleUITest {
         assertEquals(1, count(printed, "Invalid"),
                 "Typing a letter should print exactly one error message, but got:\n" + printed);
     }
+
+    @Test
+    void keepsRunningAfterInvalidChoice() {      // US-10
+        String printed = runWithInput("x", "1", "0");
+
+        assertTrue(printed.contains("--- Tracks ---"), "Option 1 should still run after an invalid choice");
+        assertTrue(printed.contains("Goodbye!"), "Option 0 should exit");
+    }
 }

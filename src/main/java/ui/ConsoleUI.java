@@ -6,26 +6,11 @@ import service.TracklistFormatter;
 
 import java.time.Duration;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 
 public class ConsoleUI {
-    private static final String MENU = """
-        === Music Release Manager ===
-        1. List catalogue
-        2. Add track
-        3. Search tracks (title / language / language + genre)
-        4. Filter & sort tracks
-        5. Create release (Single / EP / Album)
-        6. Add tracks to a release
-        7. Show tracklist & summary
-        8. Submit release
-        9. Show distribution fees
-        10. Classify tempo (BPM)
-        11. Export catalogue (CSV)
-        0. Exit
-        """;
-
     private Scanner in;
     private Catalogue catalogue;
 
@@ -33,21 +18,61 @@ public class ConsoleUI {
         in = new Scanner(System.in);
         catalogue = new Catalogue();
         seed();  // populate catalogue with sample data
+        Menu menu = buildMenu();
         boolean running = true;
         while (running) {
-            System.out.println(MENU);
+            menu.print();
             int choice = readChoice();
-            switch (choice) {
-                case 1:
-                    listCatalogue();
-                    break;
-                case 0:
-                    running = false;
-                    break;
-                default:
-                    System.out.println("Invalid choice. Please try again.");
-            }
+            running = menu.run(choice);
         }
+    }
+
+    private Menu buildMenu() {
+        return MenuBuilder.newBuilder()
+                .addMenuTitle("=== Music Release Manager ===")
+                .addItem(1, "List catalogue", this::listCatalogue)
+                .addItem(2, "Add track", this::addTrack)
+                .addItem(3, "Search tracks (title / language / language + genre)", this::searchTracks)
+                .addItem(4, "Filter & sort tracks", this::filterAndSortTracks)
+                .addItem(5, "Create release (Single / EP / Album)", this::createRelease)
+                .addItem(6, "Add tracks to a release", this::addTracksToRelease)
+                .addItem(7, "Show tracklist & summary", this::showTracklistAndSummary)
+                .addItem(8, "Submit release", this::submitRelease)
+                .addItem(9, "Show distribution fees", this::showDistributionFees)
+                .addItem(10, "Classify tempo (BPM)", this::classifyTempo)
+                .addItem(11, "Export catalogue (CSV)", this::exportCatalogue)
+                .addExitItem(0, "Exit")
+                .build();
+    }
+
+    private void exportCatalogue() {
+    }
+
+    private void classifyTempo() {
+    }
+
+    private void showDistributionFees() {
+    }
+
+    private void submitRelease() {
+    }
+
+    private void showTracklistAndSummary() {
+    }
+
+    private void addTracksToRelease() {
+    }
+
+    private void createRelease() {
+    }
+
+    private void filterAndSortTracks() {
+    }
+
+    private void searchTracks() {
+    }
+
+    private void addTrack() {
     }
 
     private void seed() {
@@ -92,6 +117,49 @@ public class ConsoleUI {
         // Deliberately invalid (2 tracks on a Single): submitting it in the demo shows InvalidReleaseException (US-09, US-25)
         catalogue.addRelease(new Single("Waterfalls", LocalDate.now().plusWeeks(3),
                 List.of(waterfalls, cachoeirasPt)));
+    }
+
+    private String readLine(String prompt) {
+        System.out.print(prompt);
+        return in.nextLine().trim();
+    }
+
+    private int readInt(String prompt) {
+        while (true) {
+            try {
+                return Integer.parseInt(readLine(prompt));
+            } catch (NumberFormatException e) {          // unchecked – US-10
+                System.out.println("Please enter a whole number.");
+            }
+        }
+    }
+
+    private Language readLanguage() {
+        while (true) {
+            try {
+                return Language.valueOf(readLine("Language "+ Arrays.toString(Language.values())+": ").toUpperCase());
+            } catch (IllegalArgumentException e) {
+                System.out.println("Unknown language.");
+            }
+        }
+    }
+
+    private Genre readGenre() {
+        while (true) {
+            try {
+                return Genre.valueOf(readLine("Genre " + Arrays.toString(Genre.values()) + ": ").toUpperCase());
+            } catch (IllegalArgumentException e) {
+                System.out.println("Unknown genre.");
+            }
+        }
+    }
+
+    private Release chooseRelease() {
+        List<Release> releases = catalogue.getReleases();
+        for (int i = 0; i < releases.size(); i++)
+            System.out.printf("%d. %s%n", i + 1, releases.get(i).describe());
+        int n = readInt("Release number: ");
+        return (n >= 1 && n <= releases.size()) ? releases.get(n - 1) : null;
     }
 
     public void listCatalogue() {
