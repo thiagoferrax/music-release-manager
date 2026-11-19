@@ -22,7 +22,7 @@ public class Catalogue {
     }
 
     public boolean removeTrack(String title) {
-        return tracks.removeIf(track -> track.title().equals(title));
+        return tracks.removeIf(track -> track.title().equalsIgnoreCase(title));
     }
 
     public void addRelease(Release release) {
@@ -31,7 +31,7 @@ public class Catalogue {
 
     public Optional<Track> find(String title) {
         return tracks.stream()
-                .filter(track -> track.title().equals(title))
+                .filter(track -> track.title().toLowerCase().contains(title.toLowerCase()))
                 .findFirst();
     }
 

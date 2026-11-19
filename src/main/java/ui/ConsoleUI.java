@@ -2,12 +2,15 @@ package ui;
 
 import model.*;
 import service.Catalogue;
+import service.FeeCalculator;
+import service.TempoClassifier;
 import service.TracklistFormatter;
 
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.Scanner;
 
 public class ConsoleUI {
@@ -45,19 +48,32 @@ public class ConsoleUI {
                 .build();
     }
 
-    private void exportCatalogue() {
+    private void classifyTempo() {                                   // US-27
+        int bpm = readInt("BPM: ");
+        System.out.println(bpm + " BPM → " + TempoClassifier.classifyTempo(bpm));
     }
 
-    private void classifyTempo() {
+    private void showDistributionFees() {                            // US-24
+        for (Release r : catalogue.getReleases())
+            System.out.printf("%-55s €%.2f%n", r.describe(), FeeCalculator.feeFor(r));
     }
 
-    private void showDistributionFees() {
+    private void exportCatalogue() {                                 // US-17–19
+        System.out.println(Exportable.header());
+        catalogue.getTracks().forEach(t -> System.out.println(t.toCsv()));
     }
 
     private void submitRelease() {
     }
 
     private void showTracklistAndSummary() {
+        chooseRelease().ifPresent(r -> {
+            System.out.println("\n--- Tracklist ---");
+            System.out.println(TracklistFormatter.formatTracklist(r));
+            System.out.println("\n--- Summary ---");
+            System.out.println(TracklistFormatter.summary(r));
+            System.out.println();
+        });
     }
 
     private void addTracksToRelease() {
@@ -70,6 +86,39 @@ public class ConsoleUI {
     }
 
     private void searchTracks() {
+            System.out.println("Search by: 1. Title  2. Language  3. Language + Genre");
+            int choice = readInt("Choice: ");
+            switch (choice) {
+                case 1 -> {
+                    String title = readLine("Title: ");
+                    catalogue.find(title).ifPresentOrElse(
+                            track -> System.out.println(track.exportLine()),
+                            () -> System.out.println("No track found with title: " + title));
+                    System.out.println();
+                }
+                case 2 -> {
+                    Language language = readLanguage();
+                    List<Track> tracksByLanguage = catalogue.find(language);
+                    if (tracksByLanguage.isEmpty()) {
+                        System.out.println("No tracks found for language: " + language);
+                    } else {
+                        tracksByLanguage.forEach(track -> System.out.println(track.exportLine()));
+                    }
+                    System.out.println();
+                }
+                case 3 -> {
+                    Language language = readLanguage();
+                    Genre genre = readGenre();
+                    List<Track> tracksByLanguageAndGenre = catalogue.find(language, genre);
+                    if (tracksByLanguageAndGenre.isEmpty()) {
+                        System.out.println("No tracks found for language: " + language + " and genre: " + genre);
+                    } else {
+                        tracksByLanguageAndGenre.forEach(track -> System.out.println(track.exportLine()));
+                    }
+                    System.out.println();
+                }
+               default -> System.out.println("Invalid option.");
+            }
     }
 
     private void addTrack() {
@@ -154,12 +203,12 @@ public class ConsoleUI {
         }
     }
 
-    private Release chooseRelease() {
+    private Optional<Release> chooseRelease() {
         List<Release> releases = catalogue.getReleases();
         for (int i = 0; i < releases.size(); i++)
             System.out.printf("%d. %s%n", i + 1, releases.get(i).describe());
         int n = readInt("Release number: ");
-        return (n >= 1 && n <= releases.size()) ? releases.get(n - 1) : null;
+        return (n >= 1 && n <= releases.size()) ? Optional.of(releases.get(n - 1)) : Optional.empty();
     }
 
     public void listCatalogue() {
