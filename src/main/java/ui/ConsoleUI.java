@@ -1,17 +1,12 @@
 package ui;
 
 import model.*;
-import service.Catalogue;
-import service.FeeCalculator;
-import service.TempoClassifier;
-import service.TracklistFormatter;
+import service.*;
 
 import java.time.Duration;
 import java.time.LocalDate;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
-import java.util.Scanner;
+import java.time.format.DateTimeParseException;
+import java.util.*;
 
 public class ConsoleUI {
     private Scanner in;
@@ -64,6 +59,17 @@ public class ConsoleUI {
     }
 
     private void submitRelease() {
+        chooseRelease().ifPresentOrElse(r -> {
+            try {
+                ReleaseValidator.validateRelease(r);   // rule per type
+                r.submit();                            // checks max tracks, sets SUBMITTED
+                System.out.println("Submitted: " + r.describe());
+            } catch (InvalidReleaseException e) {      // checked – must be caught
+                System.out.println("Cannot submit: " + e.getMessage());
+            } catch (IllegalStateException e) {        // already submitted
+                System.out.println(e.getMessage());
+            }
+        }, () -> System.out.println("No such release."));
     }
 
     private void showTracklistAndSummary() {
@@ -80,9 +86,47 @@ public class ConsoleUI {
     }
 
     private void createRelease() {
+        String title = readLine("Title: ");
+        LocalDate date = readDate();
+
+        try {
+            Release r = switch (readInt("Type 1. Single 2. EP 3. Album: ")) {
+                case 1 -> new Single(title, date, List.of());
+                case 2 -> new EP(title, date, List.of());
+                case 3 -> new Album(title, date, List.of());
+                default -> { System.out.println("Unknown type."); yield null; }
+            };
+
+            if (r == null) return;
+            catalogue.addRelease(r);
+            System.out.println("Created: " + r.describe());
+        } catch (IllegalArgumentException e) {      // unchecked – US-10
+            System.out.println("Cannot create release: " + e.getMessage());
+        }
+    }
+
+    private LocalDate readDate() {
+        while (true) {
+            try {
+                return LocalDate.parse(readLine("Release date (YYYY-MM-DD): "));
+            } catch (DateTimeParseException e) {        // unchecked – US-10
+                System.out.println("Please use the format YYYY-MM-DD.");
+            }
+        }
     }
 
     private void filterAndSortTracks() {
+        Language lang = readLanguage();
+        int maxSeconds = readInt("Max length in seconds: ");
+        catalogue.filter(TrackFilters.byLanguage(lang).and(TrackFilters.maxLength(Duration.ofSeconds(maxSeconds))))
+                .stream()
+                .sorted(Comparator.comparing(Track::title))
+                .forEach(this::printTrack);
+    }
+
+    private void printTrack(Track track) {
+        System.out.printf("%-25s %5s  %-2s  %-10s %3d bpm  %s%n",
+                track.title(), TracklistFormatter.mmss(track.length()), track.language(), track.genre(), track.bpm(), formatIsrc(track.isrc()));
     }
 
     private void searchTracks() {
@@ -92,7 +136,7 @@ public class ConsoleUI {
                 case 1 -> {
                     String title = readLine("Title: ");
                     catalogue.find(title).ifPresentOrElse(
-                            track -> System.out.println(track.exportLine()),
+                            this::printTrack,
                             () -> System.out.println("No track found with title: " + title));
                     System.out.println();
                 }
@@ -102,7 +146,7 @@ public class ConsoleUI {
                     if (tracksByLanguage.isEmpty()) {
                         System.out.println("No tracks found for language: " + language);
                     } else {
-                        tracksByLanguage.forEach(track -> System.out.println(track.exportLine()));
+                        tracksByLanguage.forEach(this::printTrack);
                     }
                     System.out.println();
                 }
@@ -113,7 +157,7 @@ public class ConsoleUI {
                     if (tracksByLanguageAndGenre.isEmpty()) {
                         System.out.println("No tracks found for language: " + language + " and genre: " + genre);
                     } else {
-                        tracksByLanguageAndGenre.forEach(track -> System.out.println(track.exportLine()));
+                        tracksByLanguageAndGenre.forEach(this::printTrack);
                     }
                     System.out.println();
                 }
@@ -217,10 +261,7 @@ public class ConsoleUI {
             System.out.println("(no tracks)");
         }
 
-        for (Track track : catalogue.getTracks()) {
-            System.out.printf("%-25s %5s  %-2s  %-10s %3d bpm  %s%n",
-                    track.title(), TracklistFormatter.mmss(track.length()), track.language(), track.genre(), track.bpm(), formatIsrc(track.isrc()));
-        }
+        catalogue.getTracks().forEach(this::printTrack);
 
         System.out.println("\n--- Releases ---");
         for (Release release : catalogue.getReleases()) {
