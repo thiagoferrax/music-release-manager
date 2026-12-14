@@ -3,23 +3,23 @@ package model;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public sealed abstract class Release implements CatalogueItem permits Single, EP, Album {
+    // US-05 encapsulation
     private final String title;
     private final LocalDate releaseDate;
     private ReleaseStatus status;
     private final List<Track> tracks;
 
+    // US-16 defensive copying
     protected Release(String title, LocalDate releaseDate, List<Track> tracks) {
         if (title == null || title.isBlank()) throw new IllegalArgumentException("Title is required");
         if (releaseDate == null) throw new IllegalArgumentException("Release date is required");
         if(tracks == null) throw new IllegalArgumentException("Tracks list cannot be null");
         this.title = title.strip();
         this.releaseDate = releaseDate;
-        this.tracks = new ArrayList<>(tracks);
+        this.tracks = List.copyOf(tracks);
         this.status = ReleaseStatus.DRAFT; // Default status
     }
 
@@ -27,11 +27,12 @@ public sealed abstract class Release implements CatalogueItem permits Single, EP
         return List.copyOf(this.tracks);
     }
 
+    // US-03 varargs
     public void addTracks(Track... newTracks) {
         if (newTracks == null || newTracks.length == 0) {
             throw new IllegalArgumentException("Tracks cannot be null or empty");
         }
-        Collections.addAll(this.tracks, newTracks);
+        this.tracks.addAll(List.of(newTracks));
     }
 
     public LocalDate releaseDate() {
@@ -52,6 +53,7 @@ public sealed abstract class Release implements CatalogueItem permits Single, EP
                 .reduce(Duration.ZERO, Duration::plus);
     }
 
+    // US-15 Date API
     public long daysUntilRelease() {
         return ChronoUnit.DAYS.between(LocalDate.now(), releaseDate);
     }

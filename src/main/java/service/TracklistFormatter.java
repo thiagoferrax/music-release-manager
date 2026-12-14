@@ -10,6 +10,7 @@ public final class TracklistFormatter {
         // static utility class
     }
 
+    // US-13 String/StringBuilder
     public static String formatTracklist(Release release) {
         StringBuilder sb = new StringBuilder();
         int n = 1;
@@ -24,6 +25,7 @@ public final class TracklistFormatter {
         return "%d:%02d".formatted(d.toMinutes(), d.toSecondsPart());
     }
 
+    // US-04 var
     public static String summary(Release release) {
         var count = release.trackCount();
         var total = release.totalLength();

@@ -9,6 +9,7 @@ import java.util.*;
 import java.util.function.Predicate;
 
 public class Catalogue {
+    // US-14 List/ArrayList
     private final List<Track> tracks;
     private final List<Release> releases;
 
@@ -29,18 +30,21 @@ public class Catalogue {
         releases.add(release);
     }
 
+    // US-02 overloading
     public Optional<Track> find(String title) {
         return tracks.stream()
                 .filter(track -> track.title().toLowerCase().contains(title.toLowerCase()))
                 .findFirst();
     }
 
+    // US-02 overloading
     public List<Track> find(Language language) {
         return tracks.stream()
                 .filter(TrackFilters.byLanguage(language))
                 .collect(java.util.stream.Collectors.toList());
     }
 
+    // US-02 overloading
     public List<Track> find(Language language, Genre genre) {
         return tracks.stream()
                 .filter(TrackFilters.byLanguage(language).and(TrackFilters.byGenre(genre)))
@@ -67,6 +71,7 @@ public class Catalogue {
         return List.copyOf(tracks);
     }
 
+    // US-12 arrays
     public Release[] latest() {
         Comparator<Release> comparator = Comparator.comparing(Release::releaseDate).reversed();
         Release[] sorted = releases.stream()

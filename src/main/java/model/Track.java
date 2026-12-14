@@ -6,7 +6,8 @@ import java.util.Objects;
 public record Track(String title, Duration length, Language language,
                     Genre genre, int bpm, Isrc isrc) implements CatalogueItem {
 
-     public Track(String title) {
+    // US-01 this() vs this.
+    public Track(String title) {
         this(title, Duration.ZERO, Language.PT, Genre.POP, 0, null);
     }
 

@@ -1,5 +1,6 @@
 package model;
 
+// US-11 enums
 public enum Language {
     EN("English"),
     PT("Portuguese"),

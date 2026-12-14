@@ -5,10 +5,12 @@ import java.util.List;
 
 public final class Album extends Release {
     private final boolean deluxe;
+
     public Album(String title, LocalDate releaseDate, List<Track> tracks) {
         this(title, releaseDate, tracks, false);
     }
 
+    // US-08 super() vs super.
     public Album(String title, LocalDate releaseDate, List<Track> tracks, boolean deluxe) {
         super(title, releaseDate, tracks);
         this.deluxe = deluxe;

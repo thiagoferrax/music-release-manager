@@ -1,5 +1,6 @@
 package model;
 
+// US-06 interfaces
 public interface Exportable {
     String exportLine();
 
