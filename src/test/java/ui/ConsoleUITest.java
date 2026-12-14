@@ -57,5 +57,6 @@ class ConsoleUITest {
 
         assertTrue(printed.contains("--- Tracks ---"), "Option 1 should still run after an invalid choice");
         assertTrue(printed.contains("Goodbye!"), "Option 0 should exit");
+        assertTrue(printed.contains("Jasmim"), "Option 1 should list the tracks");
     }
 }
