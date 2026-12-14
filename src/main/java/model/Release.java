@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
+// US-26 sealed
 public sealed abstract class Release implements CatalogueItem permits Single, EP, Album {
     // US-05 encapsulation
     private final String title;

@@ -3,6 +3,7 @@ package model;
 import java.time.Duration;
 import java.util.Objects;
 
+// US-20 records
 public record Track(String title, Duration length, Language language,
                     Genre genre, int bpm, Isrc isrc) implements CatalogueItem {
 

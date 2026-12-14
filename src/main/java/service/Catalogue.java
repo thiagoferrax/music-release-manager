@@ -72,6 +72,7 @@ public class Catalogue {
     }
 
     // US-12 arrays
+    // US-23 method references
     public Release[] latest() {
         Comparator<Release> comparator = Comparator.comparing(Release::releaseDate).reversed();
         Release[] sorted = releases.stream()

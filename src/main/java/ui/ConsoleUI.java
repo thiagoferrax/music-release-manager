@@ -309,12 +309,10 @@ public class ConsoleUI {
             System.out.println("(no tracks)");
         }
 
-        catalogue.getTracks().forEach(this::printTrack);
+        catalogue.getReleases().forEach(r -> System.out.println(r.describe()));   // US-07: each type describes itself
 
         System.out.println("\n--- Releases ---");
-        for (Release release : catalogue.getReleases()) {
-            System.out.println(release.describe());   // each type prints itself differently (US-07)
-        }
+        catalogue.getReleases().forEach(Release::describe);   // each type prints itself differently (US-07)
         System.out.println();
     }
 

@@ -2,6 +2,7 @@ package model;
 
 import java.util.Objects;
 
+// US-21 immutable type
 public final class Isrc {
     private final String code;
 

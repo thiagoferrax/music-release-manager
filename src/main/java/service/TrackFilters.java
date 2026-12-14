@@ -7,6 +7,7 @@ import model.Track;
 import java.time.Duration;
 import java.util.function.Predicate;
 
+// US-22 Predicate lambdas
 public final class TrackFilters {
     private TrackFilters() {
     }
