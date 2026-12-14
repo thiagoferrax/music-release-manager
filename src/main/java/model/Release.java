@@ -3,6 +3,7 @@ package model;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 
 // US-26 sealed
@@ -20,7 +21,7 @@ public sealed abstract class Release implements CatalogueItem permits Single, EP
         if(tracks == null) throw new IllegalArgumentException("Tracks list cannot be null");
         this.title = title.strip();
         this.releaseDate = releaseDate;
-        this.tracks = List.copyOf(tracks);
+        this.tracks = new ArrayList<>(tracks);   // US-16: mutable private copy – we add to it later
         this.status = ReleaseStatus.DRAFT; // Default status
     }
 

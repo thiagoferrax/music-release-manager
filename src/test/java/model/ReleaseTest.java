@@ -72,4 +72,11 @@ class ReleaseTest {
         assertTrue(releases.get(2).describe().startsWith("Album:"));
         assertTrue(releases.get(2).describe().endsWith("Deluxe"));
     }
+
+    @Test
+    void addTracksAddsToARelease() {
+        Release ep = new EP("EP", LocalDate.now().plusMonths(1), List.of(new Track("One")));
+        ep.addTracks(new Track("Two"), new Track("Three"));   // varargs – US-03
+        assertEquals(3, ep.trackCount());
+    }
 }
