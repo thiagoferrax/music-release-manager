@@ -83,6 +83,28 @@ public class ConsoleUI {
     }
 
     private void addTracksToRelease() {
+        chooseRelease().ifPresent(r -> {
+            System.out.println("Enter track numbers to add to release (comma-separated):");
+            catalogue.getTracks().forEach(t -> System.out.printf("%d. %s%n", catalogue.getTracks().indexOf(t) + 1, t.title()));
+            String input = readLine("Track numbers: ");
+            String[] parts = input.split(",");
+            for (String part : parts) {
+                try {
+                    int trackNumber = Integer.parseInt(part.trim());
+                    if (trackNumber >= 1 && trackNumber <= catalogue.getTracks().size()) {
+                        Track trackToAdd = catalogue.getTracks().get(trackNumber - 1);
+                        r.addTracks(trackToAdd);
+                        System.out.println("Added: " + trackToAdd.title() + " to release: " + r.describe());
+                    } else {
+                        System.out.println("Invalid track number: " + trackNumber);
+                    }
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid input: " + part.trim());
+                } catch (IllegalStateException e) {        // already submitted
+                    System.out.println(e.getMessage());
+                }
+            }
+        });
     }
 
     private void createRelease() {
@@ -166,6 +188,32 @@ public class ConsoleUI {
     }
 
     private void addTrack() {
+        System.out.println("Give a name, length (mm:ss), language, genre, BPM and ISRC code for the track.");
+        String title = readLine("Title: ");
+        Duration length = readLength();
+        Language language = readLanguage();
+        Genre genre = readGenre();
+        int bpm = readInt("BPM: ");
+        String isrcInput = readLine("ISRC (or leave blank): ");
+
+        try {
+            Isrc isrc = isrcInput.isBlank() ? null : Isrc.of(isrcInput);
+            Track track = new Track(title, length, language, genre, bpm, isrc);
+            catalogue.addTrack(track);
+            System.out.println("Added: " + track.title());
+        } catch (IllegalArgumentException e) {      // US-10
+            System.out.println("Cannot add track: " + e.getMessage());
+        }
+    }
+
+    private Duration readLength() {
+        while (true) {
+            try {
+                return Duration.parse("PT" + readLine("Length (m:ss): ").replace(":", "M") + "S");
+            } catch (DateTimeParseException e) {        // unchecked – US-10
+                System.out.println("Please use m:ss, e.g. 3:42.");
+            }
+        }
     }
 
     private void seed() {
