@@ -22,15 +22,14 @@ public class Catalogue {
         tracks.add(track);
     }
 
-    public boolean removeTrack(String title) {
-        return tracks.removeIf(track -> track.title().equalsIgnoreCase(title));
-    }
-
     public void addRelease(Release release) {
         releases.add(release);
     }
 
-    // US-02 overloading
+    /**
+     * US-02 overloading.
+     * As an artist, I can search the catalogue by title, by language, or by language an genre.
+     */
     public Optional<Track> find(String title) {
         return tracks.stream()
                 .filter(track -> track.title().toLowerCase().contains(title.toLowerCase()))

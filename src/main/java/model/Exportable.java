@@ -1,6 +1,9 @@
 package model;
 
-// US-06 interfaces
+/**
+ * US-06 interfaces.
+ *
+ */
 public interface Exportable {
     String exportLine();
 
@@ -16,16 +19,25 @@ public interface Exportable {
         }
     }
 
-
     static String header() {
         return "title,length_seconds,language,genre,bpm,isrc";
     }
 
-    // US-18 / US-19 default / static interface methods
+    /**
+     * US-18 / US-19 default / static interface methods.
+     *
+     * Escape a value for CSV output.
+     * If the value contains a comma, double quote, or newline, it will be enclosed in double quotes,
+     * and any double quotes within the value will be escaped by doubling them.
+     *
+     * @param value The string value to escape for CSV.
+     * @return The escaped string suitable for CSV output.
+     */
     static String csv(String value) {
+        String result = value;
         if (value.contains(",") || value.contains("\"") || value.contains("\n")) {
-            return "\"" + value.replace("\"", "\"\"") + "\"";
+            result = "\"" + value.replace("\"", "\"\"") + "\"";
         }
-        return value;
+        return result;
     }
 }
