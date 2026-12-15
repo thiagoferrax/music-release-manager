@@ -28,7 +28,7 @@ public class Catalogue {
 
     /**
      * US-02 overloading.
-     * As an artist, I can search the catalogue by title, by language, or by language an genre.
+     * As an artist, I can search the catalogue by title, by language, or by language and genre.
      */
     public Optional<Track> find(String title) {
         return tracks.stream()
